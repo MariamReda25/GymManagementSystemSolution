@@ -1,4 +1,6 @@
 ﻿using GymManagementSystem.Contexts;
+using GymManagementSystem.Repositories.Contract;
+using GymManagementSystem.Repositries;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,13 +9,40 @@ namespace GymManagementSystem.Controllers
     public class PlanController:Controller
     {
 
-        private GymContext dbContext = new GymContext();
-        public async Task<IActionResult> Index()
+        // Problem of S:
+        //private GymContext dbContext = new GymContext();
+
+        //Problem of DIP:
+        //private PlanRepository planRepository = new PlanRepository();
+
+        // Problem of IOC -> Solve using DI
+        //private IPlanRepository planRepository = new PlanRepository();
+        private readonly IPlanRepository _planRepository;
+        private readonly IMemebershipRepository _memberRepository;
+        public PlanController(IPlanRepository planRepository,IMemebershipRepository memebershipRepository)
+        {
+            _planRepository = planRepository;
+            _memberRepository = memebershipRepository;
+        }
+        public async Task<IActionResult> Index(CancellationToken ct)
         {
 
-            var plans = await dbContext.Plans.ToListAsync();
+            var plans = await _planRepository.GetAllAsync();
 
             return View(plans);
+
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id,CancellationToken ct)
+        {
+            var plan = await _planRepository.GetByIdAsync(id, ct);
+
+            if(plan is null || !plan.IsActive)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
 
         }
         public IActionResult IndexTest()

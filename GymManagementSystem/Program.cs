@@ -1,3 +1,8 @@
+using GymManagementSystem.Contexts;
+using GymManagementSystem.Repositories.Contract;
+using GymManagementSystem.Repositries;
+using Microsoft.EntityFrameworkCore;
+
 namespace GymManagementSystem
 {
     public class Program
@@ -6,11 +11,25 @@ namespace GymManagementSystem
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // Register needed Services
+            
+            // 1.Add services to the container.
             builder.Services.AddControllersWithViews();
 
-            var app = builder.Build();
 
+            // builder.Services.AddScoped<PlanRepository>()
+            // when need object from class:IPlanRepository use PlanRepository
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+
+            // Special Registering:
+            // Most of Applications use it "Internally has scoped lifetime"
+            builder.Services.AddDbContext<GymContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")
+            })
+
+
+            var app = builder.Build();
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
