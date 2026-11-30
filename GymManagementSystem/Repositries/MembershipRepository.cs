@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace GymManagementSystem.Repositries
 {
-    // Primary Constructor
+    // Primary Constructor Injection
     //public class MembershipRepository(GymContext dbContext) : IMemebershipRepository
     public class MembershipRepository : IMemebershipRepository
     {

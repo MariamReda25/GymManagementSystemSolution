@@ -22,7 +22,7 @@ namespace GymManagementSystem.Repositries
 
        public async Task<Plan?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return _dbContext.Plans.FindAsync(new object[] { id }, ct);
+            return await _dbContext.Plans.FindAsync([id], ct);
         }
 
     }

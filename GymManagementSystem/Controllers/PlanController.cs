@@ -33,17 +33,35 @@ namespace GymManagementSystem.Controllers
 
         }
 
+        #region ViewData - ViewBag
+
+        #endregion
+
         [HttpGet]
         public async Task<IActionResult> Edit(int id,CancellationToken ct)
         {
             var plan = await _planRepository.GetByIdAsync(id, ct);
 
+            // Bussiness Validation
             if(plan is null || !plan.IsActive)
             {
+                TempData["ErrorMessage"] = "This plan cannot be updated because either not active or not found";
                 return RedirectToAction(nameof(Index));
             }
 
 
+            // Plan has Memberships "Retrive memberships with Id and Check EndDate"
+            var hasActivememberships = await _memberRepository.AnyAsync(membership => membership.Id == id && membership.EndDate > DateTime.Now,ct);
+            
+            if(hasActivememberships)
+            {
+                TempData["ErrorMessage"] = "This plan cannot be edit because it has active memberships";
+                return RedirectToAction(nameof(Index));
+            }
+
+
+
+            return View(plan);
         }
         public IActionResult IndexTest()
         {

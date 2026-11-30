@@ -20,13 +20,13 @@ namespace GymManagementSystem
             // builder.Services.AddScoped<PlanRepository>()
             // when need object from class:IPlanRepository use PlanRepository
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
-
+            builder.Services.AddScoped<IMemebershipRepository, MembershipRepository>();
             // Special Registering:
             // Most of Applications use it "Internally has scoped lifetime"
             builder.Services.AddDbContext<GymContext>(options =>
             {
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")
-            })
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
 
 
             var app = builder.Build();
