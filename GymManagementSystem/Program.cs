@@ -1,6 +1,10 @@
 using GymManagementSystem.Contexts;
 using GymManagementSystem.Repositories.Contract;
 using GymManagementSystem.Repositries;
+using GymManagementSystem.Services;
+using GymManagementSystem.Services.Contract;
+using GymManagementSystem.ViewModels.PlanVMs;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagementSystem
@@ -12,15 +16,21 @@ namespace GymManagementSystem
             var builder = WebApplication.CreateBuilder(args);
 
             // Register needed Services
-            
+
             // 1.Add services to the container.
+            //builder.Services.AddControllersWithViews(options =>
+            //{
+            //    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            //});
+
             builder.Services.AddControllersWithViews();
-
-
             // builder.Services.AddScoped<PlanRepository>()
             // when need object from class:IPlanRepository use PlanRepository
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMemebershipRepository, MembershipRepository>();
+
+            builder.Services.AddScoped<IPlanService, PlanService>();
+
             // Special Registering:
             // Most of Applications use it "Internally has scoped lifetime"
             builder.Services.AddDbContext<GymContext>(options =>
@@ -30,6 +40,8 @@ namespace GymManagementSystem
 
 
             var app = builder.Build();
+
+
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
